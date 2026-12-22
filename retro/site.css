@@ -340,8 +340,8 @@ main[tabindex="-1"]:focus-visible {
   z-index: 100;
   padding: 10px 16px;
   border-radius: 4px;
-  background: var(--ink);
-  color: #ffffff;
+  background: var(--skip-background, var(--ink));
+  color: var(--skip-text, #ffffff);
   font-weight: 600;
   text-decoration: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
@@ -350,7 +350,7 @@ main[tabindex="-1"]:focus-visible {
 .skip:focus,
 .skip:hover {
   top: 12px;
-  color: #ffffff !important;
+  color: var(--skip-text, #ffffff) !important;
 }
 
 /* ==========================================================================
@@ -482,6 +482,15 @@ a.retro-btn + a.retro-btn:hover {
 /* ==========================================================================
    Experience Articles & Disclosures
    ========================================================================== */
+.experience-page {
+  --ink: #000000;
+  --ink-secondary: #292929;
+  --link: #000000;
+  --link-visited: #292929;
+  --skip-background: var(--paper);
+  --skip-text: var(--ink);
+}
+
 #experience > article {
   padding: 32px 0 38px;
 }
@@ -507,10 +516,6 @@ a.retro-btn + a.retro-btn:hover {
   letter-spacing: normal;
 }
 
-.role-links {
-  margin-top: 20px;
-}
-
 summary {
   display: list-item;
   width: fit-content;
@@ -529,8 +534,22 @@ summary:hover {
 }
 
 .role-more > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   -webkit-user-select: none;
   user-select: none;
+}
+
+.role-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.role-more:not([open]) .role-more-open,
+.role-more[open] .role-more-closed {
+  display: none;
 }
 
 details[open] {
