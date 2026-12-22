@@ -1,4 +1,4 @@
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 
 const limits = new Map();
 let windowStart = 0;
@@ -53,10 +53,7 @@ function allowRequest(ip) {
 }
 
 async function loadContext() {
-  const directory = new URL('../projects/', import.meta.url);
-  const projects = (await readdir(directory)).filter(file => file.endsWith('.html'));
-  const pages = ['index.html', 'education.html', 'experience.html', 'projects.html',
-    ...projects.sort().map(file => `projects/${file}`)];
+  const pages = ['index.html', 'education.html', 'experience.html', 'projects.html'];
   return Promise.all(pages.map(async page => {
     const html = await readFile(new URL(`../${page}`, import.meta.url), 'utf8');
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';

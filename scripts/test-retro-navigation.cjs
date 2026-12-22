@@ -5,8 +5,7 @@ const { JSDOM } = require('jsdom');
 
 const root = path.resolve(__dirname, '../retro');
 const script = fs.readFileSync(path.join(root, 'navigation.js'), 'utf8');
-const pages = fs.readdirSync(root).filter(file => file.endsWith('.html'))
-  .concat(fs.readdirSync(path.join(root, 'projects')).map(file => `projects/${file}`));
+const pages = fs.readdirSync(root).filter(file => file.endsWith('.html'));
 const adjacent = new Map();
 
 for (const page of pages) {
@@ -35,11 +34,6 @@ for (const page of pages) {
   const link = document.querySelector('.site-nav [aria-current="page"]');
   // Suppress jsdom's unimplemented native navigation after the handler has run.
   document.addEventListener('click', event => event.preventDefault());
-  const shouldStay = !page.startsWith('projects/');
-  if (!shouldStay) {
-    assert.deepEqual([...pager.querySelectorAll('a')].map(link => link.href),
-      ['https://girwan.com/projects.html'], `${page}: footer must return to the Projects page`);
-  }
   const probe = () => {
     const event = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
     let prevented;
@@ -47,7 +41,7 @@ for (const page of pages) {
     link.dispatchEvent(event);
     return prevented;
   };
-  assert.equal(probe(), shouldStay, `${page}: current link behavior`);
+  assert.equal(probe(), true, `${page}: current link behavior`);
   dom.window.close();
 }
 
@@ -61,7 +55,7 @@ for (let page = 'index.html'; page; page = adjacent.get(page).next) {
   previous = page;
 }
 assert.deepEqual([...seen], ['index.html', 'experience.html', 'projects.html', 'education.html', 'contact.html', 'chat.html'],
-  'Adjacent links must follow the main menu without stepping through case studies');
+  'Adjacent links must follow the main menu in order');
 
 const dom = new JSDOM('<nav class="site-nav"><a href="/index.html"><span>Home</span></a></nav>', {
   url: 'https://girwan.com/', runScripts: 'outside-only'
@@ -121,5 +115,5 @@ for (const pathname of ['/api', '/api/', '/api/contact', '/api/contact.html']) {
   assert(!isBrowserCached(pathname), `${pathname}: API responses must not inherit static browser caching`);
 }
 console.log('PASS: static pages and shared assets have browser caching; API paths are excluded.');
-console.log('PASS: the menu opens and closes, main pages link in menu order, and case studies link back to Projects.');
-console.log(`PASS: ${pages.length} pages preload the font and load navigation; current-page clicks, home aliases, case studies, modifiers, targets, fragments, queries, and downloads behave correctly.`);
+console.log('PASS: the menu opens and closes, and pages link in menu order.');
+console.log(`PASS: ${pages.length} pages preload the font and load navigation; current-page clicks, home aliases, modifiers, targets, fragments, queries, and downloads behave correctly.`);
