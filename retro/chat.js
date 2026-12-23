@@ -224,8 +224,9 @@ form.addEventListener('submit', async event => {
   }
 });
 
-form.hidden = false;
 restoreHistory(performance.getEntriesByType?.('navigation')[0]?.type === 'reload');
+if (field.value) resizeField();
+button.disabled = false;
 window.addEventListener('pageshow', event => {
   if (event.persisted) restoreHistory();
 });

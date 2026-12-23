@@ -48,11 +48,20 @@ async function main() {
     assert.deepEqual(JSON.parse(init.body), { messages: [question] });
     return response;
   };
-  dom.window.eval(script);
   const form = document.querySelector('form');
-  assert.equal(form.hidden, false);
+  const field = form.querySelector('textarea');
+  const button = form.querySelector('button');
+  assert.equal(form.hidden, false, 'The composer must appear before chat.js runs');
+  assert.equal(field.disabled || field.readOnly, false, 'Visitors can start typing while the script loads');
+  assert.equal(button.disabled, true, 'Sending must wait for the submit listener');
+  field.focus();
+  assert.equal(document.activeElement, field);
+  field.value = 'A draft typed before chat.js loaded';
+
+  dom.window.eval(script);
+  assert.equal(button.disabled, false);
+  assert.equal(field.value, 'A draft typed before chat.js loaded');
   assert.equal(document.querySelector('#conversation p').textContent, 'hey, ask me about anything');
-  const field = document.querySelector('textarea');
   const greetings = ['Hey, how are you?', 'How’s it going?', 'how r u', 'hey how r u doin?',
     'How are you doing today?', 'How are things with you?'];
   const greetingReply = 'I’m doing well, thanks for asking! What’s on your mind?';
@@ -70,7 +79,6 @@ async function main() {
   assert.equal(field.dispatchEvent(enter), false, 'Enter must send instead of inserting a line break');
   assert.equal(document.querySelector('#conversation div:last-child p').textContent, question.content);
   assert.match(document.querySelector('#chat-status').textContent, /Waiting/);
-  const button = form.querySelector('button');
   await new Promise((resolve, reject) => {
     const timeout = setTimeout(() => { observer.disconnect(); reject(new Error('Chat did not finish')); }, 1000);
     const observer = new dom.window.MutationObserver(() => {
@@ -102,7 +110,7 @@ async function main() {
   assert.equal(reloaded.window.document.querySelectorAll('#conversation p').length, 1);
   reloaded.window.close();
   dom.window.close();
-  console.log('PASS: chat grounding, input checks, and browser rendering of split stream chunks.');
+  console.log('PASS: first-render composer, chat grounding, input checks, and browser rendering of split stream chunks.');
 }
 
 main().catch(error => {

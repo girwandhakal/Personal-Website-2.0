@@ -9,7 +9,8 @@
   <link rel="preload" href="assets/fonts/Manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css?v=disclosure-taps">
   <script src="navigation.js?v=native-menu" defer></script>
-  <script src="chat.js?v=greeting-classifier" defer></script>
+  <script src="chat.js?v=first-paint-input" defer></script>
+  <noscript><style>#chat-form { display: none; }</style></noscript>
 </head>
 <body class="chat-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -40,11 +41,11 @@
         <div id="conversation" class="conversation" role="log" aria-label="Conversation" tabindex="0">
           <div><p>hey, ask me about anything</p></div>
         </div>
-        <form id="chat-form" class="retro-form" hidden>
+        <form id="chat-form" class="retro-form">
           <div class="form-group">
             <textarea id="question" rows="1" maxlength="400" placeholder="Ask a question…" aria-label="Your question" required></textarea>
           </div>
-          <button type="submit" class="retro-btn">Send</button>
+          <button type="submit" class="retro-btn" disabled>Send</button>
           <p id="chat-status" class="form-status" role="status"></p>
         </form>
       </div>
